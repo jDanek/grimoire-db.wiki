@@ -1,1 +1,14 @@
-Welcome to the grimoire-db wiki!
+.. image:: https://repository-images.githubusercontent.com/677257963/b1803baf-c64a-4975-98c9-9ea5f5425cfa
+   :scale: 50%
+
+.. contents::
+
+What is Grimoire?
+=================
+
+todo...
+
+What is Grimoire for?
+=====================
+
+todo...
