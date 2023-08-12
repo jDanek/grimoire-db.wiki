@@ -84,7 +84,7 @@ The ``$where`` parameter can contain ? which is bound by Mysqli to ``$parameters
    * - ``$table->where('field', $db->$tableName()->select($column))``
      - Translated to ``"field IN (SELECT $column FROM $tableName)"``
    * - ``$table->where('field > ? AND field < ?', 'x', 'y')``
-     - Bound by PDO
+     - Bound by driver
    * - ``$table->where('(field1, field2)', [[1, 2], [3, 4]])``
      - Translated to (field1, field2) ``IN ((1, 2), (3, 4))`` (with automatic escaping)
    * - ``$table->where(['field' => 'x', 'field2' => 'y'])``
@@ -95,7 +95,6 @@ The ``$where`` parameter can contain ? which is bound by Mysqli to ``$parameters
    If the dot notation is used for a column anywhere in the query (``"$table.$column"``) then Grimoire automatically creates left join to the referenced table. Even references across several tables are possible (``"$table1.$table2.$column"``). Referencing tables can be accessed by colon: ``$applications->select("COUNT(application_tag:tag_id)")``.
 
 The result also supports aggregation:
--------------------------------------
 
 .. list-table::
    :widths: 40 60
