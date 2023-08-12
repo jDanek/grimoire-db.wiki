@@ -1,0 +1,173 @@
+Connecting
+==========
+
+.. code:: php
+
+   $conn = new \Mysqli(...);
+   $db = new Grimoire\Database($conn);
+
+
+Reading data
+============
+
+Common use
+----------
+
+.. code:: php
+
+   foreach ($db->table('application') as $application) { // get all applications
+       echo $application['title'] . "\n"; // print application title
+   }
+
+Magic use
+---------
+
+.. code:: php
+
+   foreach ($db->application() as $application) { // get all applications
+       echo $application['title'] . "\n"; // print application title
+   }
+
+.. note::
+   Use a method call to get rows from the table. Use square brackets to access a column value.
+
+
+Limiting result set
+===================
+
+Common use
+----------
+
+.. code:: php
+
+   $applications = $db->table('application')
+       ->select('id, title')
+       ->where('web LIKE ?', 'http://%')
+       ->order('title')
+       ->limit(10)
+   ;
+
+Magic use
+---------
+
+.. code:: php
+
+   $applications = $db->application()
+       ->select('id, title')
+       ->where('web LIKE ?', 'http://%')
+       ->order('title')
+       ->limit(10)
+   ;
+
+.. code:: php
+   foreach ($applications as $id => $application) {
+       echo $application['title'] . "\n";
+   }
+
+.. note::
+   The example gets first ten applications with HTTP URL ordered by a title.
+
+
+Getting a single row
+====================
+
+Common use
+----------
+
+.. code:: php
+
+   $variant1 = $this->db->row('application', 1);
+   $variant2 = $this->db->table('application')->get(1);
+   $variant3 = $this->db->table('application', ['id = ?', [1]])->fetch();
+   $variant4 = $this->db->table('application')->where('id = ?', [1])->fetch();
+
+Magic use
+---------
+
+.. code:: php
+
+   $variant1 = $db->application[1]; // get by primary key
+   $variant2 = $db->application('title = ?', 'Adminer')->fetch();
+
+
+Relationships
+=============
+
+Common use
+----------
+
+.. code:: php
+
+   echo $application->ref('author')['name'] . "\n"; // get name of the application author
+   foreach ($application->related('application_tag') as $application_tag) { // get all tags of $application
+      echo $application_tag->ref('tag')['name'] . "\n"; // print the tag name
+   }
+
+Magic use
+---------
+
+.. code:: php
+
+   echo $application->author['name'] . "\n"; // get name of the application author
+   foreach ($application->application_tag() as $application_tag) { // get all tags of $application
+       echo $application_tag->tag['name'] . "\n"; // print the tag name
+   }
+
+.. note::
+   Simple work with relationships is a killer feature of Grimoire. Method call ``->()`` on a row object gets all rows from referencing table, member access ``->`` stands for table referenced by the current row, and array access ``[]`` gets always a value in the row. Checkout the performance of this code.
+
+
+Joins
+=====
+
+Common use
+----------
+
+.. code:: php
+
+   // get all applications ordered by author's name
+   foreach ($db->table('application')->order('author.name') as $application) {
+       echo $application->ref('author')['name'] . ':' . $application['title'] . "\n";
+   }
+
+Magic use
+---------
+
+.. code:: php
+
+   // get all applications ordered by author's name
+   foreach ($db->application()->order('author.name') as $application) {
+       echo $application->author['name'] . ':' . $application['title'] . "\n";
+   }
+
+.. note::
+   If you need to filter or order rows by column in referenced table then simply use the dot notation.
+
+
+Grouping
+========
+
+Common use
+----------
+
+.. code:: php
+
+   echo $db->table('application')->max('id'); // get maximum ID
+   foreach ($db->table('application') as $application) {
+      // get count of each application's tags
+      echo $application->related('application_tag')->count('*') . "\n";
+   }
+
+Magic use
+---------
+
+.. code:: php
+
+   echo $db->application()->max('id'); // get maximum ID
+   foreach ($db->application() as $application) {
+       // get count of each application's tags
+       echo $application->application_tag()->count('*') . "\n";
+   }
+
+.. note::
+   All grouping functions are supported.
