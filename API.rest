@@ -1,0 +1,219 @@
+Database
+========
+
+.. list-table::
+   :widths: 40 60
+   :header-rows: 0
+
+   * - ``$db = new Grimoire\Database($config)``
+     - Get database representation
+   * - ``$db->debug = true``
+     - Call ``error_log("$file:$line:$query; -- $parameters")`` before executing a query
+   * - ``$db->debug = $callback``
+     - Call ``$callback($query, $parameters)`` before executing a query, if ``$callback`` would return ``false`` then do not execute the query
+   * - ``$db->debugTimer = $callback``
+     - Call ``$callback()`` after executing a query
+   * - ``$db->rowClass = 'ClassName'``
+     - Derive row objects from this class (defaults to ``Grimoire\Result\Row``)
+   * - ``$db->transaction = $command``
+     - Assign ``BEGIN``, ``COMMIT`` or ``ROLLBACK`` to start or stop transaction
+
+
+Result
+======
+
+.. list-table::
+   :widths: 40 60
+   :header-rows: 0
+
+   * - ``$table = $db->$tableName([$where[, $parameters[, ...]]])``
+     - Get representation of table ``$tableName``
+   * - ``$table->where($where[, $parameters[, ...]])``
+     - Set ``WHERE`` (explained later)
+   * - ``$table->and($where[, $parameters[, ...]])``
+     - Add ``AND`` condition
+   * - ``$table->or($where[, $parameters[, ...]])``
+     - Add ``OR`` condition
+   * - ``$table->order($columns[, ...])``
+     - Set ``ORDER BY``, can be expression (``"column DESC, id DESC"``)
+   * - ``$table->order("")``
+     - Reset previously set order
+   * - ``$table->select($columns[, ...])``
+     - Set retrieved columns, can be expression (``"col, MD5(col) AS hash"``)
+   * - ``$table->select("")``
+     - Reset previously set select columns
+   * - ``$table->limit($limit[, $offset])``
+     - Set ``LIMIT`` and ``OFFSET``
+   * - ``$table->group($columns[, $having])``
+     - Set ``GROUP BY`` and ``HAVING``
+   * - ``$table->union($table2[, $all])``
+     - Create ``UNION``
+   * - ``$table->lock($exclusive)``
+     - Append ``FOR UPDATE`` (default) or ``LOCK IN SHARE MODE`` (non-exclusive)
+   * - ``$array = $table->fetchPairs($key, $value)``
+     - Fetch all values to associative array
+   * - ``$array = $table->fetchPairs($key)``
+     - Fetch all rows to associative array
+   * - ``count($table)``
+     - Get number of rows in result set
+   * - ``(string) $table``
+     - Get SQL query
+   * - ``$table($where[, $parameters[, ...]])``
+     - Shortcut for ``$table->where()`` since PHP 5.3
+
+.. note::
+
+   Repetitive calls of where, order and select are possible – it will append values to the previous calls (where by ``AND``). These methods plus group and limit provide a fluent interface so ``$table->where()->order()->limit()`` is possible (in any order). All methods are lazy – the query is not executed until necessary.
+
+The ``$where`` parameter can contain ? which is bound by Mysqli to ``$parameters`` (so no manual escaping is required). The ``$parameters[, ...]`` can be one array, one associative array or zero or more scalars. If the question mark and colon are missing but $parameters are still passed then the behavior is this:
+
+.. list-table::
+   :widths: 40 60
+   :header-rows: 0
+
+   * - ``$table->where('field', 'x')``
+     - Translated to field = ``'x'`` (with automatic escaping)
+   * - ``$table->where('field', null)``
+     - Translated to field ``IS NULL``
+   * - ``$table->where('field', ['x', 'y'])``
+     - Translated to field ``IN ('x', 'y')`` (with automatic escaping)
+   * - ``$table->where('NOT field', ['x', 'y'])``
+     - Translated to NOT field ``IN ('x', 'y')`` (with automatic escaping)
+   * - ``$table->where('field', $db->$tableName())``
+     - Translated to ``"field IN (SELECT $primary FROM $tableName)"``
+   * - ``$table->where('field', $db->$tableName()->select($column))``
+     - Translated to ``"field IN (SELECT $column FROM $tableName)"``
+   * - ``$table->where('field > ? AND field < ?', 'x', 'y')``
+     - Bound by PDO
+   * - ``$table->where('(field1, field2)', [[1, 2], [3, 4]])``
+     - Translated to (field1, field2) ``IN ((1, 2), (3, 4))`` (with automatic escaping)
+   * - ``$table->where(['field' => 'x', 'field2' => 'y'])``
+     - Translated to ``field = 'x' AND field2 = 'y'`` (with automatic escaping)
+
+.. note::
+
+   If the dot notation is used for a column anywhere in the query (``"$table.$column"``) then Grimoire automatically creates left join to the referenced table. Even references across several tables are possible (``"$table1.$table2.$column"``). Referencing tables can be accessed by colon: ``$applications->select("COUNT(application_tag:tag_id)")``.
+
+The result also supports aggregation:
+-------------------------------------
+
+.. list-table::
+   :widths: 40 60
+   :header-rows: 0
+
+   * - ``$table->count("*")``
+     - Get number of rows
+   * - ``$table->count("DISTINCT $column")``
+     - Get number of distinct values
+   * - ``$table->sum($column)``
+     - Get minimum value
+   * - ``$table->min($column)``
+     - Get minimum value
+   * - ``$table->max($column)``
+     - Get maximum value
+   * - ``$table->aggregation("GROUP_CONCAT($column)")``
+     - Run any aggregation function
+
+
+Row
+===
+
+.. list-table::
+   :widths: 40 60
+   :header-rows: 0
+
+   * - ``foreach ($table as $id => $row)``
+     - Iterate all rows in result
+   * - ``$row = $db->{$tableName}[$id]``
+     - Get single row with ID ``$id`` from table ``$tableName`` (``null`` if the row does not exist)
+   * - ``$row = $table[$id]``
+     - Get row with primary key ``$id`` from the result
+   * - ``$row = $table[array($column => $value)]``
+     - Get first row with ``$column`` equals to ``$value``
+   * - ``$row = $table->fetch()``
+     - Get next row from the result
+   * - ``$data = $row[$column]``
+     - Get data from column ``$column``
+   * - ``$row2 = $row->$tableName``
+     - Get row from referenced table
+   * - ``$table2 = $row->$tableName([$where[, $parameters[, ...]]])``
+     - Get result from referencing table
+   * - ``$table2 = $row->$tableName()->via($column)``
+     - Use non-default column (e.g. created_by)
+   * - ``foreach ($row as $column => $data)``
+     - Iterate all values in row
+   * - ``count($row)``
+     - Get number of columns in row
+   * - ``(string) $row``
+     - Get primary key value
+
+``$row["author_id"]`` gets the numerical value of column, ``$row->author`` gets row representing the author from the table of authors.
+
+``$row->$tableName()`` builds ``"SELECT * FROM $tableName WHERE {$myTable}_id = $row[$primary]"``. The returned object can be customized as usual table results (with order, limit, ...) and then executed. All results are lazy and execute only a single query for each set of rows (the result is stored to memory so following modifications will not affect it).
+
+
+Structure
+=========
+
+The object passed in second argument of Database constructor must implement the ``Grimoire\Structure\StructureInterface`` interface:
+
+.. list-table::
+   :widths: 40 60
+   :header-rows: 0
+
+   * - ``getPrimary($table)``
+     - Get primary key of a table in ``$db->$table()``
+   * - ``getReferencingColumn($name, $table)``
+     - Get column holding foreign key in ``$table[$id]->$name()``
+   * - ``getReferencingTable($name, $table)``
+     - Get target table in ``$table[$id]->$name()``
+   * - ``getReferencedColumn($name, $table)``
+     - Get column holding foreign key in ``$table[$id]->$name``
+   * - ``getReferencedTable($name, $table)``
+     - Get table holding foreign key in ``$table[$id]->$name``
+   * - ``getSequence($table)``
+     - Get sequence name (after insert)
+
+Grimoire defines a structure suitable for databases with some convention (this is the default structure):
+
+.. code:: php
+
+   $structure = new Grimoire\Structure\ConventionStructure(
+       $primary = 'id',
+       $foreign = '%s_id',
+       $table = '%s',
+       $prefix = ''
+   );
+
+There is also an auto-discovery class for MySQL. It reads meta-information from the database, which slows things down (but it can be cached).
+
+.. code:: php
+
+   $structure = new Grimoire\Structure\DiscoveryStructure($mysqli, $cache = null, $foreign = '%s');
+
+See more about structure.
+
+
+Cache
+=====
+
+The library implements ``PSR-16 Simple Cache`` support, the object passed in third argument of Grimoire constructor must implement the ``Psr\SimpleCache\CacheInterface`` interface (default null stands for no cache - ``BlackHoleDriver``).
+
+
+.. list-table::
+   :widths: 40 60
+   :header-rows: 0
+
+   * - ``load($key)``
+     - Get data stored in the cache (return null if there is no data)
+   * - ``save($key, $data)``
+     - Save data to cache
+
+Grimoire defines following caches:
+
+.. list-table::
+   :widths: 40 60
+   :header-rows: 0
+
+   * - ``new Grimoire\Cache\BlackHoleDriver()``
+     - Default driver, stored entries are discarded immediately.
