@@ -1,0 +1,86 @@
+If the page is huge with several components executing lots of different types of queries then the bottleneck is usually the number of round-trips to the database. If each query is as fast as possible then the only thing we can do to improve the performance is to reduce the number of communications with the database. Grimoire allows this by deferring the queries and executing them together. All you need to do is to register a callback which will be called when the data is ready:
+
+.. code:: php
+
+   $db->table('author')->order('name')->then(function ($authors) {
+       foreach ($authors as $author) {
+           echo $author['name'] . "\n";
+       }
+   });
+
+Grimoire then will execute queries on the same level from all components together. So the number of round-trips to the database will decrease from total count of unique queries to the maximum component level. Level means the depth of queries that depends on its parent - so if you need authors, their applications and tags of these applications then the level is 3. In another words - if you have 50 different components of level 3 on a page, then the number of communications with the database will reduce from 150 to 3.
+
+API
+===
+
+``$table->then($callback)`` is a shortcut for ``Grimoire\Database::then($result, $callback)``. ``$table->thenForeach($callback)`` calls ``$callback($row, $id)`` for each row in the result.
+
+``Grimoire\Database::then()`` accepts variable number of arguments and it is responsible for deferring the calls. It will call ``$callback`` with all the preceding parameters once the results are ready. It makes perfect sense to call ``Grimoire\Database::then()`` only with ``$callback`` at the top level to start deferring. It also makes sense to call it with more than two parameters if you need some data together:
+
+.. code:: php
+
+   // starts deferring
+   Grimoire\Database::then(function () use ($db) {
+    
+       // calls callback when the results are ready
+       $db->table('author')->order('name')->then(function ($authors) {
+           if (count($authors)) {
+               echo "Authors:\n";
+               foreach ($authors as $author) {
+                   echo $author['name'] . "\n";
+               }
+               echo "\n";
+           }
+       });
+    
+       // this output is deferred together with queries
+       echo "Application tags:\n";
+       // calls callback for each row when the results are ready
+       $db->table('application_tag')->order('application_id, tag_id')->thenForeach(function ($application_tag) {
+          // calls callback with both referenced rows together
+          Grimoire\Database::then($application_tag->application, $application_tag->tag, function ($application, $tag) {
+              echo $application['title'] . ': ' . $tag['name'] . "\n";
+          });
+       });
+
+   });
+
+Gotchas
+=======
+
+It is important to understand that only query execution and standard output (``echo``) are deferred. All other instructions are processed prior to them. This one will work as expected:
+
+.. code:: php
+
+   Grimoire\Database::then(function () use ($db) {
+       $db->table('author')->thenForeach(function ($author) {
+           echo $author['name'] . "\n";
+       });
+       echo "This is end.\n";
+   });
+
+But this one won't:
+
+.. code:: php
+
+   Grimoire\Database::then(function () use ($db, $fp) {
+       $db->author()->thenForeach(function ($author) use ($fp) {
+           fwrite($fp, $author['name'] . "\n");
+       });
+       // this line will be written first
+       fwrite($fp, echo "This is end.\n");
+   });
+
+It is possible to defer any code with ``Grimoire\Database::then($callback)`` but it gets tricky with multiple levels.
+
+
+Compatibility
+=============
+
+Deferred calls don't require anonymous functions available since PHP 5.3. This will work:
+
+.. code:: php
+
+   function authorsReady($authors) {
+   }
+   $db->author()->then('authorsReady');
