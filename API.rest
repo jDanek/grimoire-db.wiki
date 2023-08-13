@@ -148,7 +148,7 @@ Row
 
 ``$row["author_id"]`` gets the numerical value of column, ``$row->author`` gets row representing the author from the table of authors.
 
-``$row->$tableName()`` builds ``"SELECT * FROM $tableName WHERE {$myTable}_id = $row[$primary]"``. The returned object can be customized as usual table results (with order, limit, ...) and then executed. All results are lazy and execute only a single query for each set of rows (the result is stored to memory so following modifications will not affect it).
+``$row->$tableName()`` builds ``"SELECT * FROM $tableName WHERE {$myTable}_id = $row[$primary]"``. The returned object can be customized as usual table results (with order, limit, ...) and then executed. All results are lazy and execute only a single query for each set of rows (the result is stored to memory so following `modifications <../persistence>`_ will not affect it).
 
 
 Structure
@@ -190,7 +190,7 @@ There is also an auto-discovery class for MySQL. It reads meta-information from 
 
    $structure = new Grimoire\Structure\DiscoveryStructure($mysqli, $cache = null, $foreign = '%s');
 
-See more about structure.
+See `more about structure <../column-names>`_.
 
 
 Cache
