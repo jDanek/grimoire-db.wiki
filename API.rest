@@ -211,7 +211,7 @@ The library implements ``PSR-16 Simple Cache`` support, the object passed in thi
 Grimoire defines following caches:
 
 .. list-table::
-   :widths: 40 60
+   :widths: 50 50
    :header-rows: 0
 
    * - ``new Grimoire\Cache\BlackHoleDriver()``
