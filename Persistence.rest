@@ -1,0 +1,81 @@
+Grimoire supports data modification (insert, update and delete). No data validation is performed by Grimoire but all database errors are reported by the standard PDO error reporting.
+
+API
+===
+
+.. list-table::
+   :widths: 50 50
+   :header-rows: 0
+
+   * - ``$row = $db->$tableName()->insert($array)``
+     - Insert a row into table ``$tableName`` and return the inserted row
+   * - ``$row = $db->$tableName()->insert($array, ...)``
+     - Insert multiple rows by a single ``INSERT`` and return the first row
+   * - ``$row = $db->$tableName()->insert_multi(array($array, ...))``
+     - Insert multiple rows by a single ``INSERT`` and return the number of inserted rows
+   * - ``$affected = $db->$tableName()->insert($result)``
+     - Insert all rows of the result into ``$tableName`` using ``INSERT ... SELECT``
+   * - ``$affected = $table->update($array)``
+     - Update all rows in table result
+   * - ``$affected = $table->insert_update($unique, $insert, $update)``
+     - Insert row or update if it already exists
+   * - ``$affected = $table->delete()``
+     - Delete all rows in table result
+   * - ``$affected = $row->update($array)``
+     - Update single row
+   * - ``$affected = $row->update()``
+     - Update single row by real modifications (``$row[$column] = $value`` or ``$row->$tableName = $row2``)
+   * - ``$affected = $row->delete()``
+     - Delete single row
+   * - ``$insert_id = $db->$tableName()->insert_id()``
+     - Get last insert ID
+   * - ``$db->freeze = true``
+     - Disable persistence
+
+The ``$array`` parameter holds column names in keys and data in values. Values are automatically quoted, SQL literals can be passed as objects of class ``Grimoire\Literal``, for example:
+
+.. code:: php
+
+   $array = [
+       'title' => 'NotORM',
+       'author_id' => null,
+       'created' => new Grimoire\Literal('NOW()'),
+   ];
+
+``Grimoire\Literal`` also accepts question marks and parameters: ``new Grimoire\Literal('NOW() - INTERVAL ? DAY', $days)``.
+
+Disabling persistence by ``freeze`` is useful for example before sending the data to the template.
+
+
+Example
+=======
+
+.. code:: php
+
+   // insert application
+   $application = $db->table('application')->insert([
+       'id' => 5, // omit or null for auto_increment
+       'author_id' => 11,
+       'title' => 'NotORM',
+   ]);
+   $application->table('application_tag')->insert(['tag_id' => 21]); // insert its tag
+   $application["web"] = "http://www.notorm.com/";
+   $application->update(); // only web will be saved, no other columns
+
+   $db->table('application')->insertUpdate(
+       ['id' => 5], // unique key
+       ['title' => 'NotORM'], // insert values if the row doesn't exist
+       ['modified' => new Grimoire\Literal('NOW()')] // update values otherwise
+   );
+
+   $application->delete();
+
+This code runs following queries:
+
+.. code:: sql
+
+   INSERT INTO application (id, author_id, title) VALUES (5, 11, 'NotORM');
+   INSERT INTO application_tag (application_id, tag_id) VALUES (5, 21);
+   UPDATE application SET web = 'http://www.notorm.com/' WHERE (id = 5);
+   INSERT INTO application (id, title) VALUES (5, 'NotORM') ON DUPLICATE KEY UPDATE modified = NOW();
+   DELETE FROM application WHERE (id = 5);
