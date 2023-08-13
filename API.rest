@@ -26,8 +26,8 @@ Configuration can still be done (for now) by setting public properties, but to c
 
 .. code:: php
 
-   $config = new Grimoire\Config::build($mysql)
-       // class implementing the Psr\SimpleCache\CacheInterface interface or null for the default
+   $config = Grimoire\Config::build($mysql)
+       // class implementing the Psr\SimpleCache\CacheInterface interface or null for the default (no cache)
        ->setCache($cache)
        // class implementing the Grimoire\Structure\StructureInterface interface or null for the default
        ->setStructure($structure)
