@@ -1,0 +1,56 @@
+Grimoire uses a simple convention for table and column names by default:
+
+.. list-table::
+   :widths: 50 50
+   :header-rows: 0
+   :stub-columns: 1
+
+   * - Tables
+     - ``table``
+   * - Primary keys
+     - ``id``
+   * - Foreign keys
+     - ``table_id`` (target table)
+   * - Table prefix
+     - (none)
+
+It is however possible to use any other convention – plural table names, primary key including the table name and so on. You just need to create an object implementing the ``Grimoire\Structure\StructureInterface`` interface or use a ``Grimoire\Structure\ConventionStructure`` object with custom parameters:
+
+.. code:: php
+
+   $structure = new Grimoire\Structure\ConventionStructure(
+       $primary = "id_%s", // id_$table
+       $foreign = "id_%s", // id_$table
+       $table = "%ss", // {$table}s
+       $prefix = "grim_" // grim_$table
+   );
+   $config = new Grimoire\Config::builder($mysql)->setStructure($structure);
+   $software = new Grimoire\Database($config);
+
+Simple conventions can be described by constructor parameters (``%1$s`` or first ``%s`` stands for the first method argument, ``%2$s`` for the second). Exceptions from these conventions can be defined by an extension class. Lets say that the database uses a common convention but there are columns ``created_by_id`` and ``modified_by_id`` in several tables all linking to the table user:
+
+.. code:: php
+
+   class UserStructure extends Grimoire\Structure\ConventionStructure {
+       function getReferencedTable($name, $table) {
+           if ($name == 'created_by' || $name == 'modified_by') {
+               return 'user';
+           }
+           return parent::getReferencedTable($name, $table);
+       }
+   }
+   $structure = new UserStructure();
+
+Another example is a reference to parent. If there is a column ``parent_id`` referencing to the same table then the following convention allows accessing parents easily:
+
+.. code:: php
+
+   class ParentStructure extends Grimoire\Structure\ConventionStructure {
+       function getReferencedTable($name, $table) {
+           if ($name == 'parent') {
+               return $table;
+           }
+       }
+   }
+
+There is also an auto-discovery class for MySQL >= 5 which can work with InnoDB tables in the database without any convention. It however costs some time to discover the primary and foreign keys from meta-information.
