@@ -6,6 +6,8 @@ Connecting
    $conn = new \Mysqli(...);
    $db = new Grimoire\Database($conn);
 
+Grimoire uses `MySQLi <https://www.php.net/manual/en/book.mysqli.php>`_ driver to access the database.
+
 
 Reading data
 ============
