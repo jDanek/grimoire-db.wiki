@@ -4,7 +4,8 @@ Connecting
 .. code:: php
 
    $conn = new \Mysqli(...);
-   $db = new Grimoire\Database($conn);
+   $config = Grimoire\Config::builder($conn);
+   $db = new Grimoire\Database($config);
 
 Grimoire uses `MySQLi <https://www.php.net/manual/en/book.mysqli.php>`_ driver to access the database.
 
