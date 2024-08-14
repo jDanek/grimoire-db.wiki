@@ -7,14 +7,14 @@ API
    :widths: 50 50
    :header-rows: 0
 
-   * - ``$row = $db->$tableName()->insert($array)``
-     - Insert a row into table ``$tableName`` and return the inserted row
-   * - ``$row = $db->$tableName()->insert($array, ...)``
+   * - ``$row = $db->table('table_name')->insert($array)``
+     - Insert a row into table ``'table_name'`` and return the inserted row
+   * - ``$row = $db->table('table_name')->insert($array, ...)``
      - Insert multiple rows by a single ``INSERT`` and return the first row
-   * - ``$row = $db->$tableName()->insert_multi(array($array, ...))``
+   * - ``$row = $db->table('table_name')->insert_multi(array($array, ...))``
      - Insert multiple rows by a single ``INSERT`` and return the number of inserted rows
-   * - ``$affected = $db->$tableName()->insert($result)``
-     - Insert all rows of the result into ``$tableName`` using ``INSERT ... SELECT``
+   * - ``$affected = $db->table('table_name')->insert($result)``
+     - Insert all rows of the result into ``'table_name'`` using ``INSERT ... SELECT``
    * - ``$affected = $table->update($array)``
      - Update all rows in table result
    * - ``$affected = $table->insert_update($unique, $insert, $update)``
@@ -27,7 +27,7 @@ API
      - Update single row by real modifications (``$row[$column] = $value`` or ``$row->$tableName = $row2``)
    * - ``$affected = $row->delete()``
      - Delete single row
-   * - ``$insert_id = $db->$tableName()->insert_id()``
+   * - ``$insert_id = $db->table('table_name')->insertId()``
      - Get last insert ID
    * - ``$db->freeze = true``
      - Disable persistence
