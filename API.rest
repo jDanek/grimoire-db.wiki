@@ -7,16 +7,6 @@ Database
 
    * - ``$db = new Grimoire\Database($config)``
      - Get database representation
-   * - ``$db->debug = true``
-     - Call ``error_log("$file:$line:$query; -- $parameters")`` before executing a query
-   * - ``$db->debug = $callback``
-     - Call ``$callback($query, $parameters)`` before executing a query, if ``$callback`` would return ``false`` then do not execute the query
-   * - ``$db->debugTimer = $callback``
-     - Call ``$callback()`` after executing a query
-   * - ``$db->rowClass = 'ClassName'``
-     - Derive row objects from this class (defaults to ``Grimoire\Result\Row``)
-   * - ``$db->transaction = $command``
-     - Assign ``BEGIN``, ``COMMIT`` or ``ROLLBACK`` to start or stop transaction
 
 
 Configuration
@@ -49,8 +39,8 @@ Result
    :widths: 40 60
    :header-rows: 0
 
-   * - ``$table = $db->$tableName([$where[, $parameters[, ...]]])``
-     - Get representation of table ``$tableName``
+   * - ``$table = $db->table('table_name', [$where[, $parameters[, ...]]])``
+     - Get representation of table ``table_name``
    * - ``$table->where($where[, $parameters[, ...]])``
      - Set ``WHERE`` (explained later)
    * - ``$table->and($where[, $parameters[, ...]])``
@@ -67,6 +57,8 @@ Result
      - Reset previously set select columns
    * - ``$table->limit($limit[, $offset])``
      - Set ``LIMIT`` and ``OFFSET``
+   * - ``$table->page($page, $itemsPerPage[, &$numOfPages])``
+     - Set the ``LIMIT`` and ``OFFSET`` for easier pagination
    * - ``$table->group($columns[, $having])``
      - Set ``GROUP BY`` and ``HAVING``
    * - ``$table->union($table2[, $all])``
@@ -81,8 +73,7 @@ Result
      - Get number of rows in result set
    * - ``(string) $table``
      - Get SQL query
-   * - ``$table($where[, $parameters[, ...]])``
-     - Shortcut for ``$table->where()`` since PHP 5.3
+
 
 .. note::
 
@@ -96,6 +87,8 @@ The ``$where`` parameter can contain ? which is bound by Mysqli to ``$parameters
 
    * - ``$table->where('field', 'x')``
      - Translated to field = ``'x'`` (with automatic escaping)
+   * - ``$table->where('!field', 'x')``
+     - Translated to field != ``'x'`` (with automatic escaping), the exclamation mark before the column name negates the value, it is not necessary to write ``field != ?``
    * - ``$table->where('field', null)``
      - Translated to field ``IS NULL``
    * - ``$table->where('field', ['x', 'y'])``
@@ -146,9 +139,9 @@ Row
 
    * - ``foreach ($table as $id => $row)``
      - Iterate all rows in result
-   * - ``$row = $db->{$tableName}[$id]``
-     - Get single row with ID ``$id`` from table ``$tableName`` (``null`` if the row does not exist)
-   * - ``$row = $table[$id]``
+   * - ``$row = $db->row('table_name', $id)``
+     - Get single row with ID ``$id`` from table ``table_name`` (``null`` if the row does not exist)
+   * - ``$row = $table->get($id)``
      - Get row with primary key ``$id`` from the result
    * - ``$row = $table[array($column => $value)]``
      - Get first row with ``$column`` equals to ``$value``
@@ -156,11 +149,11 @@ Row
      - Get next row from the result
    * - ``$data = $row[$column]``
      - Get data from column ``$column``
-   * - ``$row2 = $row->$tableName``
+   * - ``$row2 = $row->ref('table_name')``
      - Get row from referenced table
-   * - ``$table2 = $row->$tableName([$where[, $parameters[, ...]]])``
+   * - ``$table2 = $row->related('table_name', [$where[, $parameters[, ...]]])``
      - Get result from referencing table
-   * - ``$table2 = $row->$tableName()->via($column)``
+   * - ``$table2 = $row->table('table_name')->via($column)``
      - Use non-default column (e.g. created_by)
    * - ``foreach ($row as $column => $data)``
      - Iterate all values in row
@@ -171,7 +164,7 @@ Row
 
 ``$row["author_id"]`` gets the numerical value of column, ``$row->author`` gets row representing the author from the table of authors.
 
-``$row->$tableName()`` builds ``"SELECT * FROM $tableName WHERE {$myTable}_id = $row[$primary]"``. The returned object can be customized as usual table results (with order, limit, ...) and then executed. All results are lazy and execute only a single query for each set of rows (the result is stored to memory so following `modifications <../persistence>`_ will not affect it).
+``$row->table('table_name')`` builds ``"SELECT * FROM $tableName WHERE {$myTable}_id = $row[$primary]"``. The returned object can be customized as usual table results (with order, limit, ...) and then executed. All results are lazy and execute only a single query for each set of rows (the result is stored to memory so following `modifications <../persistence>`_ will not affect it).
 
 
 Structure
@@ -184,7 +177,7 @@ The object passed in second argument of Database constructor must implement the 
    :header-rows: 0
 
    * - ``getPrimary($table)``
-     - Get primary key of a table in ``$db->$table()``
+     - Get primary key of a table in ``$db->table('table_name')``
    * - ``getReferencingColumn($name, $table)``
      - Get column holding foreign key in ``$table[$id]->$name()``
    * - ``getReferencingTable($name, $table)``
@@ -211,7 +204,9 @@ There is also an auto-discovery class for MySQL. It reads meta-information from 
 
 .. code:: php
 
-   $structure = new Grimoire\Structure\DiscoveryStructure($mysqli, $cache = null, $foreign = '%s');
+   $structure = new Grimoire\Structure\DiscoveryStructure($mysqli, $stringFormater, $cache = null, $foreign = '%s');
+or
+   $structure = Grimoire\Structure\DiscoveryStructure::create($mysqli, $cache = null, $foreign = '%s');
 
 See `more about structure <../column-names>`_.
 
