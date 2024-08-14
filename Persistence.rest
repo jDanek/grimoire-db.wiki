@@ -11,13 +11,13 @@ API
      - Insert a row into table ``'table_name'`` and return the inserted row
    * - ``$row = $db->table('table_name')->insert($array, ...)``
      - Insert multiple rows by a single ``INSERT`` and return the first row
-   * - ``$row = $db->table('table_name')->insert_multi(array($array, ...))``
+   * - ``$row = $db->table('table_name')->insertMulti(array($array, ...))``
      - Insert multiple rows by a single ``INSERT`` and return the number of inserted rows
    * - ``$affected = $db->table('table_name')->insert($result)``
      - Insert all rows of the result into ``'table_name'`` using ``INSERT ... SELECT``
    * - ``$affected = $table->update($array)``
      - Update all rows in table result
-   * - ``$affected = $table->insert_update($unique, $insert, $update)``
+   * - ``$affected = $table->insertUpdate($unique, $insert, $update)``
      - Insert row or update if it already exists
    * - ``$affected = $table->delete()``
      - Delete all rows in table result
