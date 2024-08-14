@@ -95,9 +95,9 @@ The ``$where`` parameter can contain ? which is bound by Mysqli to ``$parameters
      - Translated to field ``IN ('x', 'y')`` (with automatic escaping)
    * - ``$table->where('NOT field', ['x', 'y'])``
      - Translated to NOT field ``IN ('x', 'y')`` (with automatic escaping)
-   * - ``$table->where('field', $db->$tableName())``
+   * - ``$table->where('field', $db->table('table_name'))``
      - Translated to ``"field IN (SELECT $primary FROM $tableName)"``
-   * - ``$table->where('field', $db->$tableName()->select($column))``
+   * - ``$table->where('field', $db->table('table_name')->select($column))``
      - Translated to ``"field IN (SELECT $column FROM $tableName)"``
    * - ``$table->where('field > ? AND field < ?', 'x', 'y')``
      - Bound by driver
