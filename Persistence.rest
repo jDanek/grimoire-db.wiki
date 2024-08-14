@@ -1,4 +1,4 @@
-Grimoire supports data modification (insert, update and delete). No data validation is performed by Grimoire but all database errors are reported by the standard PDO error reporting.
+Grimoire supports data modification (insert, update and delete). No data validation is performed by Grimoire but all database errors are reported by the standard Mysqli error reporting.
 
 API
 ===
