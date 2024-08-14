@@ -72,15 +72,3 @@ But this one won't:
    });
 
 It is possible to defer any code with ``Grimoire\Database::then($callback)`` but it gets tricky with multiple levels.
-
-
-Compatibility
-=============
-
-Deferred calls don't require anonymous functions available since PHP 5.3. This will work:
-
-.. code:: php
-
-   function authorsReady($authors) {
-   }
-   $db->author()->then('authorsReady');
