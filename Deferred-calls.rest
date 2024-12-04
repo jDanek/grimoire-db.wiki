@@ -2,7 +2,7 @@ If the page is huge with several components executing lots of different types of
 
 .. code:: php
 
-   $db->table('author')->order('name')->then(function ($authors) {
+   $db->table('author')->orderBy('name')->then(function ($authors) {
        foreach ($authors as $author) {
            echo $author['name'] . "\n";
        }
@@ -23,7 +23,7 @@ API
    Grimoire\Database::then(function () use ($db) {
     
        // calls callback when the results are ready
-       $db->table('author')->order('name')->then(function ($authors) {
+       $db->table('author')->orderBy('name')->then(function ($authors) {
            if (count($authors)) {
                echo "Authors:\n";
                foreach ($authors as $author) {
@@ -36,7 +36,7 @@ API
        // this output is deferred together with queries
        echo "Application tags:\n";
        // calls callback for each row when the results are ready
-       $db->table('application_tag')->order('application_id, tag_id')->thenForeach(function ($application_tag) {
+       $db->table('application_tag')->orderBy('application_id, tag_id')->thenForeach(function ($application_tag) {
           // calls callback with both referenced rows together
           Grimoire\Database::then($application_tag->application, $application_tag->tag, function ($application, $tag) {
               echo $application['title'] . ': ' . $tag['name'] . "\n";
