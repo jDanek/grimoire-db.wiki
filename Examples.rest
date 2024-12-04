@@ -34,7 +34,7 @@ LIMIT and OFFSET
    $applications = $db->table('application')
        ->select('id, title')
        ->where('web LIKE ?', 'http://%')
-       ->order('title')
+       ->orderBy('title')
        ->limit(10)
    ;
 
@@ -46,7 +46,7 @@ Pagination
    $applications = $db->table('application')
        ->select('id, title')
        ->where('web LIKE ?', 'http://%')
-       ->order('title')
+       ->orderBy('title')
        ->page($page, $itemsPerPage, &numOfPages)
    ;
 
@@ -91,7 +91,7 @@ Joins
 .. code:: php
 
    // get all applications ordered by author's name
-   foreach ($db->table('application')->order('author.name') as $application) {
+   foreach ($db->table('application')->orderBy('author.name') as $application) {
        echo $application->ref('author')['name'] . ':' . $application['title'] . "\n";
    }
 
