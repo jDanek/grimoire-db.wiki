@@ -47,9 +47,9 @@ Result
      - Add ``AND`` condition
    * - ``$table->or($where[, $parameters[, ...]])``
      - Add ``OR`` condition
-   * - ``$table->order($columns[, ...])``
+   * - ``$table->orderBy($columns[, ...])``
      - Set ``ORDER BY``, can be expression (``"column DESC, id DESC"``)
-   * - ``$table->order("")``
+   * - ``$table->orderBy("")``
      - Reset previously set order
    * - ``$table->select($columns[, ...])``
      - Set retrieved columns, can be expression (``"col, MD5(col) AS hash"``)
@@ -77,7 +77,7 @@ Result
 
 .. note::
 
-   Repetitive calls of where, order and select are possible – it will append values to the previous calls (where by ``AND``). These methods plus group and limit provide a fluent interface so ``$table->where()->order()->limit()`` is possible (in any order). All methods are lazy – the query is not executed until necessary.
+   Repetitive calls of where, order and select are possible – it will append values to the previous calls (where by ``AND``). These methods plus group and limit provide a fluent interface so ``$table->where()->orderBy()->limit()`` is possible (in any order). All methods are lazy – the query is not executed until necessary.
 
 The ``$where`` parameter can contain ? which is bound by Mysqli to ``$parameters`` (so no manual escaping is required). The ``$parameters[, ...]`` can be one array, one associative array or zero or more scalars. If the question mark and colon are missing but $parameters are still passed then the behavior is this:
 
