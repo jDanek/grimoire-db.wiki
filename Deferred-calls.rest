@@ -13,7 +13,7 @@ Grimoire then will execute queries on the same level from all components togethe
 API
 ===
 
-``$table->then($callback)`` is a shortcut for ``Grimoire\Database::then($result, $callback)``. ``$table->thenForeach($callback)`` calls ``$callback($row, $id)`` for each row in the result.
+``$table->then($callback)`` is a shortcut for ``Grimoire\Database::then($callback, $result)``. ``$table->thenForeach($callback)`` calls ``$callback($row, $id)`` for each row in the result.
 
 ``Grimoire\Database::then()`` accepts variable number of arguments and it is responsible for deferring the calls. It will call ``$callback`` with all the preceding parameters once the results are ready. It makes perfect sense to call ``Grimoire\Database::then()`` only with ``$callback`` at the top level to start deferring. It also makes sense to call it with more than two parameters if you need some data together:
 
@@ -38,9 +38,12 @@ API
        // calls callback for each row when the results are ready
        $db->table('application_tag')->orderBy('application_id, tag_id')->thenForeach(function ($application_tag) {
           // calls callback with both referenced rows together
-          Grimoire\Database::then($application_tag->application, $application_tag->tag, function ($application, $tag) {
+          Grimoire\Database::then(function ($application, $tag) {
               echo $application['title'] . ': ' . $tag['name'] . "\n";
-          });
+          },
+          $application_tag->application,
+          $application_tag->tag
+       );
        });
 
    });
